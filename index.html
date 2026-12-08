@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapay Zeka Kaşifi | 5-8. Sınıf Etkileşimli Eğitim</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Başlıklar için eğlenceli) ve Nunito (Okunabilir metinler için) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js (Etkileşimli Ses Efektleri için - harici ses dosyası gerektirmez) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            purple: '#7C3AED',
+                            indigo: '#4F46E5',
+                            cyan: '#06B6D4',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                            rose: '#F43F5E',
+                            dark: '#0F172A',
+                            card: '#1E293B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-purple-500 selection:text-white overflow-x-hidden">
+
+    <!-- Üst Gezinme Çubuğu (Navbar) -->
+    <header class="sticky top-0 z-40 bg-slate-900/85 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('explore')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                    <i class="fa-solid fa-robot text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-xl tracking-wide bg-gradient-to-r from-purple-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">YZ Kaşifi</span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-400 border border-cyan-500/30">5-8. Sınıf</span>
+                </div>
+            </div>
+
+            <!-- Sekmeler (Masaüstü) -->
+            <nav class="hidden md:flex items-center space-x-2 bg-slate-800/70 p-1.5 rounded-2xl border border-slate-700/50">
+                <button onclick="switchTab('explore')" id="nav-explore" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center space-x-2 bg-purple-600 text-white shadow-md">
+                    <i class="fa-solid fa-compass"></i>
+                    <span>1. Keşfet & Öğren</span>
+                </button>
+                <button onclick="switchTab('lab')" id="nav-lab" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center space-x-2 text-slate-300 hover:text-white hover:bg-slate-700/50">
+                    <i class="fa-solid fa-flask"></i>
+                    <span>2. YZ Deney Laboratuvarı</span>
+                </button>
+                <button onclick="switchTab('game')" id="nav-game" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center space-x-2 text-slate-300 hover:text-white hover:bg-slate-700/50">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>3. Eşleştirme Oyunu</span>
+                </button>
+            </nav>
+
+            <!-- Puan ve Rozet Durumu -->
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleSound()" id="sound-btn" title="Ses Efektleri" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-400 transition-colors border border-slate-700">
+                    <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+                </button>
+                <div class="flex items-center space-x-2 bg-slate-800/90 px-3.5 py-2 rounded-xl border border-amber-500/40 shadow-inner">
+                    <i class="fa-solid fa-star text-amber-400 animate-pulse"></i>
+                    <span class="font-display font-bold text-amber-300 text-sm sm:text-base"><span id="user-xp">0</span> XP</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobil Alt Sekme Çubuğu -->
+        <div class="md:hidden flex justify-around border-t border-slate-800 bg-slate-900 px-2 py-2">
+            <button onclick="switchTab('explore')" id="mob-explore" class="flex-1 py-2 rounded-xl font-bold text-xs flex flex-col items-center space-y-1 bg-purple-600 text-white">
+                <i class="fa-solid fa-compass text-base"></i>
+                <span>Keşfet</span>
+            </button>
+            <button onclick="switchTab('lab')" id="mob-lab" class="flex-1 py-2 rounded-xl font-bold text-xs flex flex-col items-center space-y-1 text-slate-400">
+                <i class="fa-solid fa-flask text-base"></i>
+                <span>Laboratuvar</span>
+            </button>
+            <button onclick="switchTab('game')" id="mob-game" class="flex-1 py-2 rounded-xl font-bold text-xs flex flex-col items-center space-y-1 text-slate-400">
+                <i class="fa-solid fa-gamepad text-base"></i>
+                <span>Oyun</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Bildirim Kutusu (Toast / Alert yerine özel mesaj kutusu) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- BÖLÜM 1: KEŞFET VE ÖĞREN (YAPAY ZEKANIN ALT ALANLARI)     -->
+        <!-- ========================================================= -->
+        <section id="section-explore" class="space-y-8">
+            <!-- Kahraman (Hero) Alanı -->
+            <div class="relative rounded-3xl bg-gradient-to-br from-indigo-900/80 via-slate-900 to-purple-950/80 border border-indigo-500/30 p-6 sm:p-10 overflow-hidden shadow-2xl">
+                <div class="relative z-10 max-w-3xl space-y-4">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-bold">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Bilişim Teknolojileri ve Yazılım Dersi</span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-5xl font-bold text-white leading-tight">
+                        Yapay Zekanın Süper Güçlerini Keşfetmeye Hazır Mısın?
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        Yapay zeka tek bir teknolojiden oluşmaz! Tıpkı bizim görme, konuşma, öğrenme ve hareket etme yeteneklerimiz gibi yapay zekanın da farklı <strong>alt alanları</strong> vardır. Aşağıdaki kartlara tıklayarak her birini keşfet!
+                    </p>
+                    <!-- İlerleme Çubuğu -->
+                    <div class="pt-2 max-w-md">
+                        <div class="flex justify-between text-xs font-bold text-slate-400 mb-1.5">
+                            <span>Keşif İlerlemen</span>
+                            <span id="explore-progress-text">0 / 5 Alt Alan İncelendi</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                            <div id="explore-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Dekoratif Arka Plan İkonu -->
+                <div class="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 w-56 h-56 rounded-full bg-purple-600/10 border border-purple-500/20 items-center justify-center">
+                    <i class="fa-solid fa-brain text-8xl text-purple-400/40"></i>
+                </div>
+            </div>
+
+            <!-- Alt Alan Kartları Izgarası -->
+            <div id="domains-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Kartlar JavaScript ile dinamik olarak oluşturulacak -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BÖLÜM 2: YZ DENEY LABORATUVARI (ETKİLEŞİMLİ SİMÜLASYON)   -->
+        <!-- ========================================================= -->
+        <section id="section-lab" class="hidden space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">Uygulamalı Deneyim</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Yapay Zeka Deney Laboratuvarı</h2>
+                <p class="text-slate-400 text-sm sm:text-base">Yapay zekanın alt alanlarının perde arkasında nasıl çalıştığını kendin test et!</p>
+            </div>
+
+            <!-- Laboratuvar Araç Seçici -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="switchLabTool('nlp')" id="lab-btn-nlp" class="lab-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center space-x-2 bg-cyan-600 text-white shadow-lg shadow-cyan-600/25">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Duygu Analizi (Doğal Dil İşleme)</span>
+                </button>
+                <button onclick="switchLabTool('ml')" id="lab-btn-ml" class="lab-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center space-x-2 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>YZ Modeli Eğit (Makine Öğrenmesi)</span>
+                </button>
+                <button onclick="switchLabTool('cv')" id="lab-btn-cv" class="lab-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center space-x-2 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>Nesne Tarayıcı (Bilgisayarlı Görü)</span>
+                </button>
+            </div>
+
+            <!-- LABORATUVAR 1: DOĞAL DİL İŞLEME (DUYGU ANALİZİ) -->
+            <div id="lab-tool-nlp" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto shadow-xl">
+                <div class="flex flex-col md:flex-row gap-8 items-start">
+                    <div class="flex-1 space-y-4 w-full">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-language"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-white">Duygu Analizi Motoru</h3>
+                                <p class="text-xs text-slate-400">Alt Alan: Doğal Dil İşleme (NLP)</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Bilgisayarlar yazdığımız cümlelerin mutlu, üzgün veya kızgın olduğunu nasıl anlar? Aşağıya bir cümle yaz veya örnek cümlelerden birine tıkla, yapay zekanın kelimeleri nasıl puanladığını gör!
+                        </p>
+
+                        <!-- Örnek Cümle Butonları -->
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setNlpText('Bugün okulda yaptığımız bilim fuarı harikaydı, çok eğlendim!')" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                                "Bilim fuarı harikaydı..."
+                            </button>
+                            <button onclick="setNlpText('Yağmur yağdığı için maçımız iptal oldu, çok üzüldüm ve sıkıldım.')" class="text-xs bg-slate-800 hover:bg-slate-700 text-rose-300 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                                "Maçımız iptal oldu..."
+                            </button>
+                            <button onclick="setNlpText('Yarın sabah saat sekizde matematik dersimiz var.')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                                "Yarın matematik dersimiz var."
+                            </button>
+                        </div>
+
+                        <div class="space-y-3">
+                            <textarea id="nlp-input" rows="3" placeholder="Buraya Türkçe bir cümle yaz... (Örn: Yeni aldığım kitap muhteşem ve çok sürükleyici!)" class="w-full rounded-2xl bg-slate-950 border border-slate-700 p-4 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 text-sm"></textarea>
+                            <button onclick="analyzeSentiment()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg transition flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>Cümleyi Analiz Et</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sonuç Ekranı -->
+                    <div class="w-full md:w-80 bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col items-center text-center space-y-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">YZ Tahmin Sonucu</span>
+                        <div id="nlp-emoji" class="text-6xl transition-transform duration-300">🤖</div>
+                        <div>
+                            <h4 id="nlp-result-title" class="font-display text-xl font-bold text-white">Analiz Bekleniyor</h4>
+                            <p id="nlp-result-desc" class="text-xs text-slate-400 mt-1">Sol taraftan bir cümle yazıp butona bas.</p>
+                        </div>
+                        <div class="w-full bg-slate-900 rounded-xl p-3 text-left border border-slate-800/80">
+                            <span class="text-xs font-bold text-slate-400 block mb-1">Tespit Edilen İpucu Kelimeler:</span>
+                            <div id="nlp-keywords" class="flex flex-wrap gap-1.5 min-h-[24px]">
+                                <span class="text-xs text-slate-600 italic">Henüz kelime taranmadı</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LABORATUVAR 2: MAKİNE ÖĞRENMESİ (GERİ DÖNÜŞÜM SINIFLANDIRICI) -->
+            <div id="lab-tool-ml" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto shadow-xl space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-white">Akıllı Geri Dönüşüm Robotunu Eğit!</h3>
+                            <p class="text-xs text-slate-400">Alt Alan: Makine Öğrenmesi (Veri ile Öğrenme)</p>
+                        </div>
+                    </div>
+                    <button onclick="resetMlModel()" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 self-start">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Modeli Sıfırla
+                    </button>
+                </div>
+
+                <p class="text-sm text-slate-300">
+                    Makine öğrenmesinde bilgisayara kuralları tek tek kodlamayız; ona <strong>örnek veriler</strong> gösteririz. Aşağıdaki atık örneklerini doğru kutulara göndererek yapay zekayı eğit! En az <strong>4 örnek</strong> öğrettiğinde yapay zeka test moduna geçebilir.
+                </p>
+
+                <!-- Adım 1: Eğitim Verisi Toplama -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center bg-slate-950 p-5 rounded-2xl border border-slate-800">
+                    <div class="text-center space-y-3">
+                        <span class="text-xs font-bold text-purple-400 uppercase tracking-wider">Eğitim Kartı</span>
+                        <div id="ml-card" class="bg-slate-900 border-2 border-dashed border-slate-700 rounded-2xl p-6 flex flex-col items-center justify-center space-y-2">
+                            <span id="ml-item-icon" class="text-5xl">🍌</span>
+                            <span id="ml-item-name" class="font-display font-bold text-lg text-white">Muz Kabuğu</span>
+                        </div>
+                        <div class="flex justify-center gap-3 pt-1">
+                            <button onclick="trainMl('organic')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-300 font-bold text-xs sm:text-sm transition">
+                                🌱 Organik Atık
+                            </button>
+                            <button onclick="trainMl('plastic')" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/50 text-amber-300 font-bold text-xs sm:text-sm transition">
+                                ♻️ Plastik / Ambalaj
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Yapay Zeka Beyin Durumu -->
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-bold text-white">Yapay Zeka Zeka Seviyesi:</span>
+                            <span id="ml-accuracy-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-xs font-bold">%0 Eğitildi</span>
+                        </div>
+                        <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                            <div id="ml-progress" class="h-full bg-gradient-to-r from-purple-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-center">
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="block text-xl font-display font-bold text-emerald-400" id="ml-organic-count">0</span>
+                                <span class="text-xs text-slate-400">Organik Örneği</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                                <span class="block text-xl font-display font-bold text-amber-400" id="ml-plastic-count">0</span>
+                                <span class="text-xs text-slate-400">Plastik Örneği</span>
+                            </div>
+                        </div>
+                        <button id="ml-test-btn" onclick="testMlModel()" disabled class="w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed transition flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-robot"></i>
+                            <span>Eğitimi Tamamla (En Az 4 Veri Gir)</span>
+                        </button>
+                        <div id="ml-test-result" class="hidden p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-200 leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LABORATUVAR 3: BİLGİSAYARLI GÖRÜ (NESNE TARAYICI) -->
+            <div id="lab-tool-cv" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto shadow-xl space-y-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-white">Otonom Araç Kamerası Simülasyonu</h3>
+                        <p class="text-xs text-slate-400">Alt Alan: Bilgisayarlı Görü (Görüntü İşleme)</p>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-300">
+                    Sürücüsüz (otonom) bir araba yoldaki nesneleri nasıl ayırt eder? Aşağıdaki sahnelerden birini seç ve <strong>"Kamerayı Tara"</strong> butonuna basarak yapay zekanın nesneleri çerçeve içine almasını ve güven oranlarını hesaplamasını izle!
+                </p>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="selectCvScene(0)" class="cv-scene-btn px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs">Sahne 1: Okul Geçidi</button>
+                    <button onclick="selectCvScene(1)" class="cv-scene-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Sahne 2: Şehir Kavşağı</button>
+                    <button onclick="selectCvScene(2)" class="cv-scene-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Sahne 3: Park Yolu</button>
+                </div>
+
+                <!-- Etkileşimli Sahne Alanı -->
+                <div class="relative bg-slate-950 border-2 border-slate-800 rounded-2xl h-64 sm:h-72 overflow-hidden flex items-center justify-around p-4 select-none" id="cv-viewport">
+                    <!-- Tarama Çizgisi Efekti -->
+                    <div id="cv-scanline" class="hidden absolute inset-x-0 h-1 bg-cyan-400 shadow-[0_0_15px_#22d3ee] z-20 transition-all duration-1000 top-0"></div>
+                    <!-- Nesneler JS ile yerleşecek -->
+                    <div id="cv-objects-container" class="w-full h-full flex items-center justify-around relative z-10"></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <button onclick="runCvScan()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-bold text-sm shadow-lg flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-crosshairs"></i>
+                        <span>Görüntüyü Tara ve Nesneleri Tanı</span>
+                    </button>
+                    <p id="cv-status-text" class="text-xs text-slate-400 font-semibold">Tarama bekleniyor...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BÖLÜM 3: EŞLEŞTİRME OYUNU (GÜNLÜK HAYAT ÖRNEKLERİ)        -->
+        <!-- ========================================================= -->
+        <section id="section-game" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto shadow-2xl space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold">Bilgi Yarışması</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Hangi Yapay Zeka Alt Alanı?</h2>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">
+                            Soru: <span id="quiz-q-num" class="text-cyan-400">1</span> / 8
+                        </span>
+                        <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">
+                            Doğru: <span id="quiz-score" class="text-emerald-400">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Soru Kartı -->
+                <div id="quiz-play-area" class="space-y-6">
+                    <div class="bg-gradient-to-br from-slate-950 to-indigo-950/40 border border-indigo-500/30 rounded-2xl p-6 text-center space-y-3">
+                        <div id="quiz-icon" class="text-5xl mx-auto">🎬</div>
+                        <h3 id="quiz-scenario" class="font-display text-lg sm:text-xl font-bold text-white leading-snug">
+                            Senaryo yükleniyor...
+                        </h3>
+                        <p class="text-xs text-slate-400">Bu günlük hayat örneği hangi yapay zeka alt alanına aittir?</p>
+                    </div>
+
+                    <!-- Seçenekler -->
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Seçenek butonları JS ile eklenecek -->
+                    </div>
+
+                    <!-- Geri Bildirim Kutusu -->
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-4 border text-sm flex items-start space-x-3">
+                        <i id="quiz-fb-icon" class="fa-solid fa-circle-check text-xl mt-0.5"></i>
+                        <div class="flex-1">
+                            <h4 id="quiz-fb-title" class="font-bold">Harika!</h4>
+                            <p id="quiz-fb-text" class="text-xs mt-1 opacity-90"></p>
+                        </div>
+                        <button onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-xs shrink-0 transition">
+                            Sonraki <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Oyun Sonu Ekranı -->
+                <div id="quiz-end-area" class="hidden text-center py-8 space-y-5">
+                    <div class="text-6xl">🏆</div>
+                    <h3 class="font-display text-3xl font-bold text-white">Tebrikler, YZ Uzmanı Oldun!</h3>
+                    <p class="text-slate-300 max-w-md mx-auto text-sm">
+                        8 günlük hayat senaryosundan <strong id="quiz-final-score" class="text-emerald-400 text-lg">0</strong> tanesini doğru eşleştirdin!
+                    </p>
+                    <div class="inline-block px-5 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold text-sm">
+                        Kazanılan Bonus: +50 XP
+                    </div>
+                    <div>
+                        <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm shadow-lg transition">
+                            <i class="fa-solid fa-rotate-right mr-2"></i>Tekrar Oyna
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        <p>Ortaokul Bilişim Teknolojileri ve Yazılım Dersi • Yapay Zekanın Alt Alanları Etkileşimli Öğrenme Materyali</p>
+    </footer>
+
+    <!-- DETAY MODALI (Alt Alan Kartına Tıklanınca Açılır) -->
+    <div id="domain-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeDomainModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center space-x-4">
+                <div id="modal-icon-box" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shrink-0">
+                    <!-- İkon -->
+                </div>
+                <div>
+                    <span id="modal-en-name" class="text-xs font-bold uppercase tracking-wider text-cyan-400">MACHINE LEARNING</span>
+                    <h3 id="modal-title" class="font-display text-2xl sm:text-3xl font-bold text-white">Makine Öğrenmesi</h3>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-slate-950/70 p-4 rounded-2xl border border-slate-800">
+                    <h4 class="text-xs font-bold uppercase text-slate-400 mb-1">Nedir? Nasıl Çalışır?</h4>
+                    <p id="modal-desc" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <div class="bg-indigo-950/30 p-4 rounded-2xl border border-indigo-500/20">
+                    <h4 class="text-xs font-bold uppercase text-indigo-300 mb-1">💡 Kolay Benzetme</h4>
+                    <p id="modal-analogy" class="text-sm text-indigo-100"></p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase text-slate-400 mb-2.5">🌍 Günlük Hayattan Örnekler</h4>
+                    <div id="modal-examples" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Örnekler JS ile dolacak -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button onclick="closeDomainModal()" class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition">
+                    Anladım, Harika! (+20 XP)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. VERİ SETİ: YAPAY ZEKANIN ALT ALANLARI
+        // ==========================================
+        const aiDomains = [
+            {
+                id: 'ml',
+                title: 'Makine Öğrenmesi',
+                enName: 'Machine Learning (ML)',
+                icon: 'fa-brain',
+                emoji: '🧠',
+                color: 'purple',
+                gradient: 'from-purple-600 to-indigo-600',
+                badgeBg: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+                shortDesc: 'Bilgisayarların açıkça kodlanmadan, geçmiş verilerden ve deneyimlerden kendi kendine öğrenmesini sağlar.',
+                fullDesc: 'Makine öğrenmesi, bilgisayarlara binlerce örnek veri göstererek onların gizli kalıpları fark etmesini ve geleceğe yönelik tahminler yapmasını sağlayan yapay zeka alt alanıdır. Ne kadar çok veri görürse o kadar akıllanır!',
+                analogy: 'Tıpkı senin çok sayıda basketbol şutu atarak topu potaya nasıl göndereceğini zamanla öğrenmen gibidir.',
+                examples: [
+                    { icon: '🎬', title: 'Öneri Sistemleri', desc: 'YouTube, Netflix veya Spotify’ın izlediğin içeriklere göre sana yeni video/şarkı önermesi.' },
+                    { icon: '📧', title: 'Spam E-posta Filtresi', desc: 'E-posta kutunun zararlı veya reklam içerikli mesajları otomatik olarak "Gereksiz" klasörüne atması.' },
+                    { icon: '🌤️', title: 'Hava Durumu Tahmini', desc: 'Geçmiş yıllardaki sıcaklık ve rüzgar verilerine bakarak yarın yağmur yağıp yağmayacağını bilmesi.' },
+                    { icon: '🛒', title: 'Akıllı Alışveriş', desc: 'E-ticaret sitelerinin "Bunu alanlar şunu da aldı" şeklinde ürün tavsiyesi vermesi.' }
+                ]
+            },
+            {
+                id: 'nlp',
+                title: 'Doğal Dil İşleme',
+                enName: 'Natural Language Processing (NLP)',
+                icon: 'fa-comments',
+                emoji: '💬',
+                color: 'cyan',
+                gradient: 'from-cyan-500 to-blue-600',
+                badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+                shortDesc: 'Bilgisayarların insanların konuştuğu ve yazdığı dilleri (Türkçe, İngilizce vb.) anlamasını ve üretmesini sağlar.',
+                fullDesc: 'İnsan dili şakalar, deyimler ve farklı anlamlarla doludur. Doğal Dil İşleme (NLP), bilgisayarların metinleri okumasını, sesimizi yazıya dökmesini, diller arası çeviri yapmasını ve bizimle sohbet etmesini sağlar.',
+                analogy: 'Yabancı bir dili öğrenip o dilde hem kitap okuyabilen hem de insanlarla sohbet edebilen bir tercüman gibidir.',
+                examples: [
+                    { icon: '🗣️', title: 'Sesli Asistanlar', desc: 'Siri, Google Asistan veya Alexa’nın "Yarın alarm kur" dediğinde seni anlayıp uygulaması.' },
+                    { icon: '🌐', title: 'Anlık Çeviri Uygulamaları', desc: 'Google Çeviri veya DeepL’in Türkçe bir paragrafı saniyeler içinde İngilizceye çevirmesi.' },
+                    { icon: '🤖', title: 'Sohbet Robotları (Chatbot)', desc: 'ChatGPT, Gemini veya müşteri hizmetleri botlarının sorularımıza mantıklı cevaplar yazması.' },
+                    { icon: '⌨️', title: 'Otomatik Yazım Düzeltme', desc: 'Telefon klavyesinin yanlış yazdığın kelimeleri düzeltmesi ve sıradaki kelimeyi tahmin etmesi.' }
+                ]
+            },
+            {
+                id: 'cv',
+                title: 'Bilgisayarlı Görü',
+                enName: 'Computer Vision (CV)',
+                icon: 'fa-eye',
+                emoji: '👁️',
+                color: 'rose',
+                gradient: 'from-rose-500 to-orange-500',
+                badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                shortDesc: 'Bilgisayarların kameralar, fotoğraflar ve videolar aracılığıyla çevresini "görmesini" ve nesneleri tanımasını sağlar.',
+                fullDesc: 'Bizim için bir fotoğraftaki kediyi köpekten ayırmak çok kolaydır ama bilgisayarlar görüntüleri sadece renkli noktacıklar (pikseller) olarak görür. Bilgisayarlı görü, bu pikselleri anlamlandırarak nesneleri, yüzleri ve hareketleri tanır.',
+                analogy: 'İnsan gözünün gördüğü görüntüleri beynimize gönderip "Bu bir elma" demesi gibi, kameranın gördüğünü yapay zekanın tanımasıdır.',
+                examples: [
+                    { icon: '📱', title: 'Yüz Tanıma Kilidi', desc: 'Akıllı telefonunun sadece senin yüzünü tanıdığında ekran kilidini açması.' },
+                    { icon: '🚗', title: 'Sürücüsüz (Otonom) Araçlar', desc: 'Akıllı arabaların kameralarıyla yaya geçidini, trafik ışıklarını ve diğer araçları görmesi.' },
+                    { icon: '🩺', title: 'Tıbbi Görüntüleme', desc: 'Doktorlara yardımcı olmak için röntgen ve MR görüntülerindeki hastalıkları tespit etmesi.' },
+                    { icon: '😎', title: 'Sosyal Medya Filtreleri', desc: 'Kamera uygulamalarının yüzünü bulup başına komik şapkalar veya gözlükler yerleştirmesi.' }
+                ]
+            },
+            {
+                id: 'robotics',
+                title: 'Robotik ve Otonom Sistemler',
+                enName: 'Robotics & Autonomous Systems',
+                icon: 'fa-robot',
+                emoji: '🦾',
+                color: 'emerald',
+                gradient: 'from-emerald-500 to-teal-600',
+                badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                shortDesc: 'Yapay zekanın fiziksel bir gövdeye kavuşarak gerçek dünyada hareket etmesini ve görev yapmasını sağlar.',
+                fullDesc: 'Robotik, sensörlerden aldığı bilgileri yapay zeka ile işleyerek fiziksel dünyada hareket edebilen makineler tasarlar. Bu robotlar engellerden kaçabilir, nesneleri tutabilir ve insanlar için tehlikeli işleri yapabilir.',
+                analogy: 'Yapay zeka bir "beyin" ise, robotik bu beynin hareket etmesini sağlayan "kollar, bacaklar ve tekerlekler"dir.',
+                examples: [
+                    { icon: '🧹', title: 'Akıllı Robot Süpürgeler', desc: 'Evin haritasını çıkarıp koltuklara çarpmadan yeri süpüren ve şarjı bitince yuvasına dönen robotlar.' },
+                    { icon: '🚀', title: 'Uzay Kaşifleri (Rover)', desc: 'Mars yüzeyinde kendi başına kayaların arasından geçip toprak analizi yapan NASA robotları.' },
+                    { icon: '🏭', title: 'Fabrika Üretim Kolları', desc: 'Otomobil fabrikalarında milimetrik hassasiyetle parça birleştiren ve boya yapan akıllı kollar.' },
+                    { icon: '🚁', title: 'Otonom Dronelar', desc: 'Tarım arazilerini havadan tarayan veya kargo teslimatı yapan insansız hava araçları.' }
+                ]
+            },
+            {
+                id: 'expert',
+                title: 'Uzman Sistemler',
+                enName: 'Expert Systems',
+                icon: 'fa-chess-knight',
+                emoji: '🧩',
+                color: 'amber',
+                gradient: 'from-amber-500 to-yellow-600',
+                badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                shortDesc: 'Belirli bir konuda insan uzmanların bilgisini kullanarak karmaşık problemleri çözen ve karar veren sistemlerdir.',
+                fullDesc: 'Uzman sistemler, doktorlar, mühendisler veya satranç ustaları gibi uzmanların bilgilerini kurallar ve mantık ağaçları halinde depolar. Karşılaştığı durumlarda "Eğer böyleyse, şunu yap" mantığıyla en doğru kararı verir.',
+                analogy: 'İçinde binlerce ansiklopedi ve uzman tavsiyesi bulunan, sana her zaman en mantıklı yolu gösteren bilge bir danışman gibidir.',
+                examples: [
+                    { icon: '🗺️', title: 'Akıllı Navigasyon', desc: 'Trafik yoğunluğunu ve yol çalışmalarını hesaplayarak seni okula en kısa yoldan götüren harita uygulamaları.' },
+                    { icon: '♟️', title: 'Strateji Oyunları', desc: 'Satranç veya dama oyunlarında senin hamlelerine karşı en güçlü karşı hamleyi hesaplayan bilgisayar.' },
+                    { icon: '🏥', title: 'Hastalık Teşhis Asistanları', desc: 'Hastanın ateş, öksürük gibi belirtilerine bakarak doktora olası hastalık listesi sunan sistemler.' },
+                    { icon: '🏦', title: 'Dolandırıcılık Tespiti', desc: 'Kredi kartından alışılmadık bir ülkede harcama yapıldığında bunu fark edip işlemi durduran banka sistemi.' }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. OYUN SORULARI (8 GÜNLÜK HAYAT ÖRNEĞİ)
+        // ==========================================
+        const quizQuestions = [
+            {
+                icon: '📱',
+                scenario: 'Telefonunu yüzüne tuttuğunda kameranın seni tanıyıp ekran kilidini açması hangi alt alandır?',
+                answer: 'Bilgisayarlı Görü',
+                explanation: 'Kamera görüntüsündeki yüz hatlarını analiz edip tanıdığı için Bilgisayarlı Görü teknolojisidir.'
+            },
+            {
+                icon: '🎵',
+                scenario: 'Müzik uygulamasının senin dinlediğin şarkılara bakarak "Haftalık Keşif" listesi hazırlaması nedir?',
+                answer: 'Makine Öğrenmesi',
+                explanation: 'Geçmiş dinleme verilerinden zevklerini öğrenip yeni tahminler yaptığı için Makine Öğrenmesidir.'
+            },
+            {
+                icon: '🗣️',
+                scenario: 'Akıllı hoparlöre "Bugün hava nasıl?" diye sorduğunda sesini anlayıp cevap vermesi hangi alandır?',
+                answer: 'Doğal Dil İşleme',
+                explanation: 'İnsan konuşmasını algılayıp anlamlandırdığı için Doğal Dil İşleme (NLP) kullanılır.'
+            },
+            {
+                icon: '🧹',
+                scenario: 'Akıllı süpürgenin evin odalarını haritalandırıp eşyalara çarpmadan temizlik yapması nedir?',
+                answer: 'Robotik ve Otonom Sistemler',
+                explanation: 'Fiziksel dünyada sensörleriyle hareket edip kendi başına görev yaptığı için Robotik alanına girer.'
+            },
+            {
+                icon: '🌐',
+                scenario: 'İngilizce bir web sitesini tek tıkla Türkçeye çeviren uygulama hangi teknolojiyi kullanır?',
+                answer: 'Doğal Dil İşleme',
+                explanation: 'Dillerin dilbilgisi kurallarını ve kelime anlamlarını işlediği için Doğal Dil İşlemedir.'
+            },
+            {
+                icon: '🚗',
+                scenario: 'Otonom bir arabanın yoldaki kırmızı ışığı ve karşıdan geçen yayayı fark edip durması nedir?',
+                answer: 'Bilgisayarlı Görü',
+                explanation: 'Araç kameralarından gelen görüntüleri anlık olarak yorumladığı için Bilgisayarlı Görüdür.'
+            },
+            {
+                icon: '🗺️',
+                scenario: 'Navigasyon uygulamasının trafik sıkışıklığını hesaplayıp en hızlı rotayı seçmesi hangi alandır?',
+                answer: 'Uzman Sistemler',
+                explanation: 'Kurallar, harita verileri ve trafik bilgilerini birleştirip en mantıklı kararı verdiği için Uzman Sistemdir.'
+            },
+            {
+                icon: '📧',
+                scenario: 'E-posta kutunun binlerce mesaj arasından reklam ve virüslü mailleri ayıklaması nedir?',
+                answer: 'Makine Öğrenmesi',
+                explanation: 'Daha önce spam olarak işaretlenen milyonlarca e-postadan öğrendiği kalıplarla yeni mailleri sınıflandırır.'
+            }
+        ];
+
+        // ==========================================
+        // 3. UYGULAMA DURUMU (STATE) VE SES EFEKTLERİ
+        // ==========================================
+        let userXP = 0;
+        let exploredSet = new Set();
+        let soundEnabled = true;
+        let synth = null;
+
+        // Ses Efektleri (Tone.js)
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -10;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'click') {
+                    synth.triggerAttackRelease('C5', '32n');
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n');
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(['A3', 'G#3'], '16n');
+                } else if (type === 'xp') {
+                    synth.triggerAttackRelease(['E5', 'B5'], '16n');
+                }
+            } catch (e) {
+                // Tarayıcı ses politikası engellerse sessizce devam et
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-500';
+            showToast(soundEnabled ? 'Ses efektleri açıldı 🔊' : 'Ses efektleri kapatıldı 🔇', 'info');
+        }
+
+        function addXP(amount, reason) {
+            userXP += amount;
+            document.getElementById('user-xp').textContent = userXP;
+            playSound('xp');
+            showToast(`+${amount} XP Kazandın! (${reason})`, 'success');
+        }
+
+        // Özel Bildirim Kutusu (Alert yerine)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-900/95 border-emerald-500 text-emerald-100',
+                error: 'bg-rose-900/95 border-rose-500 text-rose-100',
+                info: 'bg-slate-800/95 border-cyan-500 text-cyan-100'
+            };
+            toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold flex items-center space-x-2 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid fa-sparkles text-amber-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==========================================
+        // 4. SEKME GEÇİŞLERİ
+        // ==========================================
+        function switchTab(tabName) {
+            playSound('click');
+            const sections = ['explore', 'lab', 'game'];
+            sections.forEach(sec => {
+                document.getElementById(`section-${sec}`).classList.add('hidden');
+                // Masaüstü buton stilleri
+                const navBtn = document.getElementById(`nav-${sec}`);
+                navBtn.className = 'tab-btn px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center space-x-2 text-slate-300 hover:text-white hover:bg-slate-700/50';
+                // Mobil buton stilleri
+                const mobBtn = document.getElementById(`mob-${sec}`);
+                mobBtn.className = 'flex-1 py-2 rounded-xl font-bold text-xs flex flex-col items-center space-y-1 text-slate-400';
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabName}`).className = 'tab-btn px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center space-x-2 bg-purple-600 text-white shadow-md';
+            document.getElementById(`mob-${tabName}`).className = 'flex-1 py-2 rounded-xl font-bold text-xs flex flex-col items-center space-y-1 bg-purple-600 text-white';
+        }
+
+        // ==========================================
+        // 5. BÖLÜM 1: KEŞFET KARTLARI VE MODAL
+        // ==========================================
+        function renderDomainCards() {
+            const grid = document.getElementById('domains-grid');
+            grid.innerHTML = aiDomains.map(domain => {
+                const isExplored = exploredSet.has(domain.id);
+                return `
+                <div onclick="openDomainModal('${domain.id}')" class="group relative bg-slate-900 hover:bg-slate-800/90 border ${isExplored ? 'border-emerald-500/50' : 'border-slate-800 hover:border-purple-500/50'} rounded-3xl p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-lg flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${domain.gradient} flex items-center justify-center text-white text-2xl shadow-lg group-hover:scale-110 transition-transform">
+                                <i class="fa-solid ${domain.icon}"></i>
+                            </div>
+                            ${isExplored 
+                                ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Keşfedildi</span>`
+                                : `<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-bold group-hover:text-white transition">İncele <i class="fa-solid fa-arrow-right ml-1"></i></span>`
+                            }
+                        </div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${domain.enName}</span>
+                        <h3 class="font-display text-xl font-bold text-white mt-0.5 group-hover:text-cyan-300 transition-colors">${domain.title}</h3>
+                        <p class="text-slate-300 text-sm mt-2 leading-relaxed">${domain.shortDesc}</p>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span class="text-slate-400 font-semibold">Örnek: ${domain.examples[0].icon} ${domain.examples[0].title}</span>
+                        <span class="font-bold text-purple-400 group-hover:underline">Detaylar</span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function openDomainModal(domainId) {
+            const domain = aiDomains.find(d => d.id === domainId);
+            if (!domain) return;
+
+            playSound('click');
+            document.getElementById('modal-icon-box').className = `w-16 h-16 rounded-2xl bg-gradient-to-br ${domain.gradient} text-white flex items-center justify-center text-3xl shrink-0 shadow-lg`;
+            document.getElementById('modal-icon-box').innerHTML = `<i class="fa-solid ${domain.icon}"></i>`;
+            document.getElementById('modal-en-name').textContent = domain.enName;
+            document.getElementById('modal-title').textContent = domain.title;
+            document.getElementById('modal-desc').textContent = domain.fullDesc;
+            document.getElementById('modal-analogy').textContent = domain.analogy;
+
+            document.getElementById('modal-examples').innerHTML = domain.examples.map(ex => `
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex items-start space-x-3">
+                    <span class="text-2xl">${ex.icon}</span>
+                    <div>
+                        <h5 class="font-bold text-white text-sm">${ex.title}</h5>
+                        <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">${ex.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('domain-modal').classList.remove('hidden');
+
+            // İlk kez inceleniyorsa XP ver ve ilerlemeyi güncelle
+            if (!exploredSet.has(domainId)) {
+                exploredSet.add(domainId);
+                addXP(20, `${domain.title} keşfedildi`);
+                updateExploreProgress();
+                renderDomainCards();
+            }
+        }
+
+        function closeDomainModal() {
+            playSound('click');
+            document.getElementById('domain-modal').classList.add('hidden');
+        }
+
+        function updateExploreProgress() {
+            const count = exploredSet.size;
+            const total = aiDomains.length;
+            const percent = (count / total) * 100;
+            document.getElementById('explore-progress-text').textContent = `${count} / ${total} Alt Alan İncelendi`;
+            document.getElementById('explore-progress-bar').style.width = `${percent}%`;
+        }
+
+        // ==========================================
+        // 6. BÖLÜM 2: YZ DENEY LABORATUVARI
+        // ==========================================
+        function switchLabTool(tool) {
+            playSound('click');
+            ['nlp', 'ml', 'cv'].forEach(t => {
+                document.getElementById(`lab-tool-${t}`).classList.add('hidden');
+                document.getElementById(`lab-btn-${t}`).className = 'lab-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center space-x-2 bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700';
+            });
+            document.getElementById(`lab-tool-${tool}`).classList.remove('hidden');
+            const activeColors = {
+                nlp: 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/25',
+                ml: 'bg-purple-600 text-white shadow-lg shadow-purple-600/25',
+                cv: 'bg-rose-600 text-white shadow-lg shadow-rose-600/25'
+            };
+            document.getElementById(`lab-btn-${tool}`).className = `lab-tab px-5 py-3 rounded-2xl font-bold text-sm transition-all flex items-center space-x-2 ${activeColors[tool]}`;
+        }
+
+        // --- LAB 1: NLP DUYGU ANALİZİ ---
+        let nlpTested = false;
+        function setNlpText(text) {
+            document.getElementById('nlp-input').value = text;
+            analyzeSentiment();
+        }
+
+        function analyzeSentiment() {
+            const input = document.getElementById('nlp-input').value.trim();
+            if (!input) {
+                showToast('Lütfen analiz etmek için bir cümle yaz!', 'error');
+                return;
+            }
+
+            const positiveWords = ['harika', 'güzel', 'süper', 'mutlu', 'eğlendim', 'sevdim', 'muhteşem', 'başarılı', 'iyi', 'sevinç', 'keyifli', 'mükemmel', 'sürükleyici', 'teşekkür'];
+            const negativeWords = ['üzüldüm', 'kötü', 'iptal', 'sıkıldım', 'kızgın', 'sinir', 'berbat', 'korktum', 'zor', 'mutsuz', 'ağladım', 'hata', 'sorun', 'maalesef'];
+
+            const words = input.toLowerCase().replace(/[.,!?]/g, '').split(/\s+/);
+            let score = 0;
+            let foundKeywords = [];
+
+            words.forEach(w => {
+                if (positiveWords.some(pw => w.includes(pw))) {
+                    score += 1;
+                    foundKeywords.push({ word: w, type: 'pos' });
+                } else if (negativeWords.some(nw => w.includes(nw))) {
+                    score -= 1;
+                    foundKeywords.push({ word: w, type: 'neg' });
+                }
+            });
+
+            const emojiEl = document.getElementById('nlp-emoji');
+            const titleEl = document.getElementById('nlp-result-title');
+            const descEl = document.getElementById('nlp-result-desc');
+            const kwEl = document.getElementById('nlp-keywords');
+
+            if (score > 0) {
+                emojiEl.textContent = '😄';
+                titleEl.textContent = 'Olumlu (Pozitif) Duygu';
+                titleEl.className = 'font-display text-xl font-bold text-emerald-400';
+                descEl.textContent = 'Yapay zeka bu cümlede neşe ve memnuniyet tespit etti!';
+                playSound('success');
+            } else if (score < 0) {
+                emojiEl.textContent = '😢';
+                titleEl.textContent = 'Olumsuz (Negatif) Duygu';
+                titleEl.className = 'font-display text-xl font-bold text-rose-400';
+                descEl.textContent = 'Yapay zeka bu cümlede üzüntü veya olumsuzluk tespit etti.';
+                playSound('error');
+            } else {
+                emojiEl.textContent = '😐';
+                titleEl.textContent = 'Nötr (Bilgi Verici) Cümle';
+                titleEl.className = 'font-display text-xl font-bold text-cyan-300';
+                descEl.textContent = 'Bu cümle belirgin bir duygu yerine bilgi içeriyor.';
+                playSound('click');
+            }
+
+            if (foundKeywords.length > 0) {
+                kwEl.innerHTML = foundKeywords.map(k => `
+                    <span class="px-2 py-0.5 rounded-md text-xs font-bold ${k.type === 'pos' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                        ${k.word} (${k.type === 'pos' ? '+1' : '-1'})
+                    </span>
+                `).join('');
+            } else {
+                kwEl.innerHTML = '<span class="text-xs text-slate-500">Duygu yüklü özel kelime bulunamadı (0 Puan)</span>';
+            }
+
+            if (!nlpTested) {
+                nlpTested = true;
+                addXP(15, 'Duygu Analizi Deneyi');
+            }
+        }
+
+        // --- LAB 2: MAKİNE ÖĞRENMESİ EĞİTİMİ ---
+        const mlItems = [
+            { icon: '🍌', name: 'Muz Kabuğu', type: 'organic' },
+            { icon: '🧴', name: 'Su Şişesi', type: 'plastic' },
+            { icon: '🍎', name: 'Elma Koçanı', type: 'organic' },
+            { icon: '🥤', name: 'Plastik Bardak', type: 'plastic' },
+            { icon: '🍂', name: 'Kuru Yaprak', type: 'organic' },
+            { icon: '🛍️', name: 'Market Poşeti', type: 'plastic' }
+        ];
+        let mlIndex = 0;
+        let organicCount = 0;
+        let plasticCount = 0;
+        let mlXpGiven = false;
+
+        function trainMl(chosenType) {
+            const currentItem = mlItems[mlIndex];
+            if (chosenType === currentItem.type) {
+                playSound('success');
+                if (chosenType === 'organic') organicCount++;
+                else plasticCount++;
+                showToast(`Doğru etiketleme! YZ "${currentItem.name}" örneğini öğrendi.`, 'success');
+            } else {
+                playSound('error');
+                showToast(`Dikkat! Yanlış etiket verirsen YZ yanlış öğrenir! Tekrar dene.`, 'error');
+                return;
+            }
+
+            mlIndex = (mlIndex + 1) % mlItems.length;
+            document.getElementById('ml-item-icon').textContent = mlItems[mlIndex].icon;
+            document.getElementById('ml-item-name').textContent = mlItems[mlIndex].name;
+
+            document.getElementById('ml-organic-count').textContent = organicCount;
+            document.getElementById('ml-plastic-count').textContent = plasticCount;
+
+            const totalTrained = organicCount + plasticCount;
+            const percent = Math.min(100, totalTrained * 20);
+            document.getElementById('ml-progress').style.width = `${percent}%`;
+            document.getElementById('ml-accuracy-badge').textContent = `%${percent} Eğitildi`;
+
+            if (totalTrained >= 4) {
+                const testBtn = document.getElementById('ml-test-btn');
+                testBtn.disabled = false;
+                testBtn.className = 'w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-emerald-500 hover:opacity-90 text-white font-bold text-sm cursor-pointer shadow-lg transition flex items-center justify-center space-x-2';
+                testBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>Eğitilen Modeli Test Et!</span>';
+            }
+        }
+
+        function testMlModel() {
+            const resBox = document.getElementById('ml-test-result');
+            resBox.classList.remove('hidden');
+            resBox.innerHTML = `<strong>🎉 Test Başarılı!</strong> Yapay zeka modelin daha önce hiç görmediği <strong>"Portakal Kabuğu 🍊"</strong> nesnesini %94 güvenle <strong>Organik Atık</strong> olarak sınıflandırdı!`;
+            if (!mlXpGiven) {
+                mlXpGiven = true;
+                addXP(25, 'Makine Öğrenmesi Modeli Eğitildi');
+            } else {
+                playSound('success');
+            }
+        }
+
+        function resetMlModel() {
+            organicCount = 0;
+            plasticCount = 0;
+            mlIndex = 0;
+            document.getElementById('ml-organic-count').textContent = '0';
+            document.getElementById('ml-plastic-count').textContent = '0';
+            document.getElementById('ml-progress').style.width = '0%';
+            document.getElementById('ml-accuracy-badge').textContent = '%0 Eğitildi';
+            document.getElementById('ml-test-result').classList.add('hidden');
+            const testBtn = document.getElementById('ml-test-btn');
+            testBtn.disabled = true;
+            testBtn.className = 'w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed transition flex items-center justify-center space-x-2';
+            testBtn.innerHTML = '<i class="fa-solid fa-robot"></i><span>Eğitimi Tamamla (En Az 4 Veri Gir)</span>';
+            showToast('Yapay zeka modeli sıfırlandı.', 'info');
+        }
+
+        // --- LAB 3: BİLGİSAYARLI GÖRÜ (NESNE TARAYICI) ---
+        const cvScenes = [
+            [
+                { emoji: '🚸', label: 'Yaya Geçidi', conf: '%98', color: 'border-cyan-400 text-cyan-300' },
+                { emoji: '👧', label: 'Öğrenci (Yaya)', conf: '%96', color: 'border-emerald-400 text-emerald-300' },
+                { emoji: '🚌', label: 'Okul Servisi', conf: '%99', color: 'border-amber-400 text-amber-300' }
+            ],
+            [
+                { emoji: '🚦', label: 'Kırmızı Işık', conf: '%99', color: 'border-rose-500 text-rose-300' },
+                { emoji: '🚗', label: 'Otomobil', conf: '%95', color: 'border-cyan-400 text-cyan-300' },
+                { emoji: '🚲', label: 'Bisikletli', conf: '%91', color: 'border-purple-400 text-purple-300' }
+            ],
+            [
+                { emoji: '🐕', label: 'Köpek', conf: '%94', color: 'border-amber-400 text-amber-300' },
+                { emoji: '🌳', label: 'Ağaç', conf: '%97', color: 'border-emerald-400 text-emerald-300' },
+                { emoji: '⚽', label: 'Top', conf: '%89', color: 'border-cyan-400 text-cyan-300' }
+            ]
+        ];
+        let currentCvScene = 0;
+        let cvXpGiven = false;
+
+        function selectCvScene(idx) {
+            currentCvScene = idx;
+            playSound('click');
+            document.querySelectorAll('.cv-scene-btn').forEach((btn, i) => {
+                btn.className = i === idx
+                    ? 'cv-scene-btn px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs'
+                    : 'cv-scene-btn px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs';
+            });
+            renderCvObjects(false);
+            document.getElementById('cv-status-text').textContent = 'Yeni sahne yüklendi. Tarama bekleniyor...';
+        }
+
+        function renderCvObjects(detected) {
+            const container = document.getElementById('cv-objects-container');
+            container.innerHTML = cvScenes[currentCvScene].map(obj => `
+                <div class="relative flex flex-col items-center p-4 sm:p-6 rounded-2xl transition-all duration-500 ${detected ? `border-2 ${obj.color} bg-slate-900/80 shadow-lg scale-105` : 'border-2 border-transparent'}">
+                    ${detected ? `<span class="absolute -top-3 left-2 px-2 py-0.5 rounded bg-slate-950 border ${obj.color} text-[10px] sm:text-xs font-bold whitespace-nowrap">${obj.label} ${obj.conf}</span>` : ''}
+                    <span class="text-5xl sm:text-6xl">${obj.emoji}</span>
+                </div>
+            `).join('');
+        }
+
+        function runCvScan() {
+            playSound('click');
+            const scanline = document.getElementById('cv-scanline');
+            const statusText = document.getElementById('cv-status-text');
+            scanline.classList.remove('hidden');
+            scanline.style.top = '0%';
+            statusText.textContent = 'Pikseller taranıyor ve nesneler analiz ediliyor...';
+
+            setTimeout(() => {
+                scanline.style.top = '100%';
+            }, 50);
+
+            setTimeout(() => {
+                scanline.classList.add('hidden');
+                renderCvObjects(true);
+                statusText.textContent = 'Tarama tamamlandı! 3 nesne başarıyla etiketlendi.';
+                if (!cvXpGiven) {
+                    cvXpGiven = true;
+                    addXP(20, 'Bilgisayarlı Görü Taraması');
+                } else {
+                    playSound('success');
+                }
+            }, 950);
+        }
+
+        // ==========================================
+        // 7. BÖLÜM 3: EŞLEŞTİRME OYUNU (QUIZ)
+        // ==========================================
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        const allDomainTitles = [
+            'Makine Öğrenmesi',
+            'Doğal Dil İşleme',
+            'Bilgisayarlı Görü',
+            'Robotik ve Otonom Sistemler',
+            'Uzman Sistemler'
+        ];
+
+        function loadQuizQuestion() {
+            quizAnswered = false;
+            const q = quizQuestions[currentQuizIdx];
+            document.getElementById('quiz-q-num').textContent = currentQuizIdx + 1;
+            document.getElementById('quiz-icon').textContent = q.icon;
+            document.getElementById('quiz-scenario').textContent = q.scenario;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            // 4 seçenek oluştur (1 doğru + 3 rastgele yanlış)
+            let wrongOptions = allDomainTitles.filter(t => t !== q.answer);
+            wrongOptions.sort(() => Math.random() - 0.5);
+            let options = [q.answer, ...wrongOptions.slice(0, 3)];
+            options.sort(() => Math.random() - 0.5);
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = options.map(opt => `
+                <button onclick="checkQuizAnswer(this, '${opt}')" class="quiz-opt-btn p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left font-bold text-sm sm:text-base text-white transition flex items-center justify-between">
+                    <span>${opt}</span>
+                    <i class="fa-regular fa-circle text-slate-500"></i>
+                </button>
+            `).join('');
+        }
+
+        function checkQuizAnswer(btnEl, selectedAnswer) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizQuestions[currentQuizIdx];
+            const isCorrect = selectedAnswer === q.answer;
+            const fbBox = document.getElementById('quiz-feedback');
+            const fbIcon = document.getElementById('quiz-fb-icon');
+            const fbTitle = document.getElementById('quiz-fb-title');
+            const fbText = document.getElementById('quiz-fb-text');
+
+            document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                b.disabled = true;
+                if (b.textContent.trim() === q.answer) {
+                    b.className = 'quiz-opt-btn p-4 rounded-2xl bg-emerald-600/30 border-2 border-emerald-500 text-left font-bold text-sm sm:text-base text-emerald-200 flex items-center justify-between';
+                    b.querySelector('i').className = 'fa-solid fa-circle-check text-emerald-400';
+                }
+            });
+
+            if (isCorrect) {
+                quizScore++;
+                document.getElementById('quiz-score').textContent = quizScore;
+                playSound('success');
+                fbBox.className = 'rounded-2xl p-4 border border-emerald-500/40 bg-emerald-950/60 text-emerald-100 text-sm flex items-start space-x-3';
+                fbIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-xl mt-0.5';
+                fbTitle.textContent = 'Harika! Doğru Cevap (+10 XP)';
+                addXP(10, 'Doğru Eşleştirme');
+            } else {
+                playSound('error');
+                btnEl.className = 'quiz-opt-btn p-4 rounded-2xl bg-rose-600/30 border-2 border-rose-500 text-left font-bold text-sm sm:text-base text-rose-200 flex items-center justify-between';
+                btnEl.querySelector('i').className = 'fa-solid fa-circle-xmark text-rose-400';
+                fbBox.className = 'rounded-2xl p-4 border border-rose-500/40 bg-rose-950/60 text-rose-100 text-sm flex items-start space-x-3';
+                fbIcon.className = 'fa-solid fa-circle-xmark text-rose-400 text-xl mt-0.5';
+                fbTitle.textContent = `Doğru Cevap: ${q.answer}`;
+            }
+
+            fbText.textContent = q.explanation;
+            fbBox.classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            playSound('click');
+            currentQuizIdx++;
+            if (currentQuizIdx < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                document.getElementById('quiz-play-area').classList.add('hidden');
+                document.getElementById('quiz-end-area').classList.remove('hidden');
+                document.getElementById('quiz-final-score').textContent = `${quizScore} / ${quizQuestions.length}`;
+                addXP(50, 'Yarışma Tamamlandı');
+            }
+        }
+
+        function restartQuiz() {
+            playSound('click');
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score').textContent = '0';
+            document.getElementById('quiz-end-area').classList.add('hidden');
+            document.getElementById('quiz-play-area').classList.remove('hidden');
+            loadQuizQuestion();
+        }
+
+        // ==========================================
+        // 8. BAŞLANGIÇ YÜKLEMESİ
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDomainCards();
+            renderCvObjects(false);
+            loadQuizQuestion();
+        });
+    </script>
+</body>
+</html>
